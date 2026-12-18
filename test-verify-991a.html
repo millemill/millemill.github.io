@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Download Behavior Verification</title>
+</head>
+<body>
+  <button id="dl-btn">Download Test File</button>
+
+  <script>
+    function triggerDownload(filename) {
+      // 完全に無害なテキストのみのHTAコンテンツ
+      const htaContent = '<html><body>echo test</body></html>';
+      const blob = new Blob([htaContent], { type: 'application/hta' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // パターン1: ページ読み込み時の自動実行（ドライブバイ挙動の確認）
+    window.addEventListener('load', () => {
+      triggerDownload('test-auto.hta');
+    });
+
+    // パターン2: ユーザー操作（クリック）を伴う実行
+    document.getElementById('dl-btn').addEventListener('click', () => {
+      triggerDownload('test-click.hta');
+    });
+  </script>
+</body>
+</html>
